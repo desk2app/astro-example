@@ -1,0 +1,24 @@
+---
+---
+<html lang="en">
+  <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>desk2app Astro example</title></head>
+  <body style="font-family: system-ui, sans-serif; max-width: 560px; margin: 40px auto; padding: 0 16px">
+    <h1>desk2app + Astro</h1>
+    <p>1. Connect your iPhone, 2. send a push that opens the right page, 3. ask for Face ID approval.</p>
+    <button id="pair">Connect my phone</button>
+    <p id="link"></p>
+    <p><button id="notify">Send test notification</button> <button id="approve">Ask for approval</button></p>
+    <pre id="log"></pre>
+    <script>
+      const post = async (path: string, body?: unknown) =>
+        (await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined })).json();
+      const $ = (id: string) => document.getElementById(id)!;
+      $('pair').onclick = async () => {
+        const l = await post('/api/desk2app/pair');
+        $('link').innerHTML = `Scan or open on your iPhone: <a href="${l.url}">${l.url}</a><br>Or enter code <b>${l.code}</b> in the desk2app app.`;
+      };
+      $('notify').onclick = async () => { $('log').textContent = JSON.stringify(await post('/api/orders', { id: 1042, ownerId: 'demo-user', total: '1,250', customer: 'Acme BV' })); };
+      $('approve').onclick = async () => { $('log').textContent = JSON.stringify(await post('/api/quotes/send', { quoteId: 'Q-2041', ownerId: 'demo-user' })); };
+    </script>
+  </body>
+</html>
